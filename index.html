@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Washers Score Card</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root{
+        --bg:#edf1e6;
+        --surface:#ffffff;
+        --surface-2:#f4f6ee;
+        --text:#172417;
+        --muted:#657463;
+        --border:#d7dfcb;
+        --btn-bg:#ffffff;
+        --btn-border:#c8d6b8;
+        --btn-text:#1c2e1c;
+        --btn-hover:#eef4e3;
+        --accent:#1a5d2e;
+        --accent-strong:#12401f;
+        --accent-text:#ffffff;
+        --gold:#b45309;
+        --gold-bg:#fff7d6;
+        --gold-border:#eab308;
+        --banner-bg:#14532d;
+        --banner-text:#ffffff;
+        --shadow:0 6px 20px rgba(28,45,20,.08), 0 1px 3px rgba(28,45,20,.06);
+        --winner-shadow:0 0 0 3px var(--gold-border), 0 10px 28px rgba(180,83,9,.18);
+        --progress-bg:#e3ead6;
+        --progress-fill:#1a5d2e;
+        --input-bg:#f8faf3;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0f1610;
+          --surface:#1b251c;
+          --surface-2:#232f24;
+          --text:#e9f0e7;
+          --muted:#9fb09e;
+          --border:#334634;
+          --btn-bg:#263526;
+          --btn-border:#3a523b;
+          --btn-text:#e9f0e7;
+          --btn-hover:#2f4630;
+          --accent:#3da35d;
+          --accent-strong:#2f8a4a;
+          --accent-text:#ffffff;
+          --gold:#facc15;
+          --gold-bg:#2a2410;
+          --gold-border:#eab308;
+          --banner-bg:#facc15;
+          --banner-text:#1a1a05;
+          --shadow:0 6px 20px rgba(0,0,0,.35);
+          --winner-shadow:0 0 0 3px var(--gold-border), 0 10px 28px rgba(0,0,0,.4);
+          --progress-bg:#2c3d2d;
+          --progress-fill:#4ade80;
+          --input-bg:#141f15;
+        }
+      }
+      *{box-sizing:border-box}
+      html,body{margin:0;padding:0}
+      body{
+        font-family:"Barlow", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background:var(--bg);
+        color:var(--text);
+        -webkit-tap-highlight-color:transparent;
+      }
+      button, input{font:inherit}
+      button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+      .wrap{
+        max-width:720px;
+        margin:0 auto;
+        padding:18px 14px 28px;
+      }
+      header{
+        display:flex;
+        align-items:baseline;
+        justify-content:space-between;
+        gap:12px;
+        margin:2px 2px 14px;
+      }
+      h1{
+        font-family:"Barlow Condensed", "Barlow", sans-serif;
+        font-size:34px;
+        line-height:1;
+        letter-spacing:.02em;
+        font-weight:700;
+        text-transform:uppercase;
+        margin:0;
+      }
+      .target-pill{
+        flex:0 0 auto;
+        font-size:13px;
+        font-weight:700;
+        letter-spacing:.06em;
+        text-transform:uppercase;
+        color:var(--accent);
+        background:var(--surface);
+        border:1.5px solid var(--border);
+        padding:7px 10px;
+        border-radius:999px;
+        white-space:nowrap;
+      }
+      @media (prefers-color-scheme: dark){ .target-pill{color:var(--progress-fill)} }
+
+      .save-note{
+        font-size:13.5px;
+        color:var(--muted);
+        margin:0 2px 12px;
+        line-height:1.35;
+      }
+
+      .winner-banner{
+        display:none;
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+        gap:8px;
+        background:var(--banner-bg);
+        color:var(--banner-text);
+        font-family:"Barlow Condensed","Barlow",sans-serif;
+        font-size:26px;
+        font-weight:700;
+        letter-spacing:.02em;
+        line-height:1.1;
+        padding:14px 16px;
+        border-radius:14px;
+        margin:0 0 14px;
+        box-shadow:var(--shadow);
+      }
+      .winner-banner.show{display:flex}
+
+      .players{
+        display:grid;
+        grid-template-columns:1fr;
+        gap:14px;
+      }
+      @media (min-width:640px){
+        .players{grid-template-columns:1fr 1fr; gap:16px}
+        .wrap{padding:22px 18px 32px}
+        h1{font-size:38px}
+      }
+
+      .card{
+        background:var(--surface);
+        border:1.5px solid var(--border);
+        border-radius:18px;
+        padding:16px 14px 14px;
+        box-shadow:var(--shadow);
+        transition:box-shadow .2s, border-color .2s, background .2s;
+      }
+      .card.is-winner{
+        background:var(--gold-bg);
+        border-color:var(--gold-border);
+        box-shadow:var(--winner-shadow);
+      }
+
+      .card-top{
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap:12px;
+        margin-bottom:10px;
+      }
+      .name-wrap{flex:1 1 auto; min-width:0; padding-top:4px}
+      .name-label{
+        display:block;
+        font-size:11px;
+        font-weight:700;
+        letter-spacing:.09em;
+        text-transform:uppercase;
+        color:var(--muted);
+        margin-bottom:4px;
+      }
+      .name-input{
+        width:100%;
+        min-height:44px;
+        font-size:19px;
+        font-weight:700;
+        color:var(--text);
+        background:var(--input-bg);
+        border:1.5px solid var(--border);
+        border-radius:10px;
+        padding:8px 10px;
+        outline:none;
+      }
+      .name-input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(26,93,46,.15)}
+      .card.is-winner .name-input{background:var(--surface)}
+
+      .total-wrap{
+        flex:0 0 auto;
+        text-align:right;
+        min-width:84px;
+      }
+      .total-label{
+        display:block;
+        font-size:11px;
+        font-weight:700;
+        letter-spacing:.09em;
+        text-transform:uppercase;
+        color:var(--muted);
+        margin-top:4px;
+      }
+      .total{
+        display:block;
+        font-family:"Barlow Condensed","Barlow",sans-serif;
+        font-size:58px;
+        line-height:.95;
+        font-weight:700;
+        font-variant-numeric:tabular-nums;
+      }
+      .total-sub{
+        display:block;
+        font-size:12.5px;
+        font-weight:600;
+        color:var(--muted);
+        margin-top:2px;
+        white-space:nowrap;
+      }
+      .card.is-winner .total{color:var(--gold)}
+
+      .progress{
+        height:8px;
+        background:var(--progress-bg);
+        border-radius:999px;
+        overflow:hidden;
+        margin:4px 0 12px;
+      }
+      .progress-fill{
+        height:100%;
+        width:0%;
+        background:var(--progress-fill);
+        border-radius:999px;
+        transition:width .25s ease;
+      }
+      .card.is-winner .progress-fill{background:var(--gold)}
+
+      .scores-box{
+        background:var(--surface-2);
+        border:1px solid var(--border);
+        border-radius:10px;
+        padding:9px 10px;
+        min-height:42px;
+        margin-bottom:12px;
+      }
+      .card.is-winner .scores-box{background:var(--surface); border-color:var(--gold-border)}
+      .scores-label{
+        font-size:11px;
+        font-weight:700;
+        letter-spacing:.08em;
+        text-transform:uppercase;
+        color:var(--muted);
+        margin-right:6px;
+      }
+      .scores-list{
+        font-size:15.5px;
+        font-weight:600;
+        line-height:1.45;
+        word-break:break-word;
+        font-variant-numeric:tabular-nums;
+      }
+      .scores-empty{color:var(--muted); font-weight:500; font-size:14.5px}
+
+      .grid{
+        display:grid;
+        grid-template-columns:repeat(7, 1fr);
+        gap:6px;
+        margin-bottom:12px;
+      }
+      .score-btn{
+        appearance:none;
+        border:1.5px solid var(--btn-border);
+        background:var(--btn-bg);
+        color:var(--btn-text);
+        font-weight:700;
+        font-size:17px;
+        font-variant-numeric:tabular-nums;
+        height:46px;
+        min-height:46px;
+        border-radius:10px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        cursor:pointer;
+        padding:0;
+        transition:transform .06s, background .12s, border-color .12s;
+        user-select:none;
+        -webkit-user-select:none;
+        touch-action:manipulation;
+      }
+      .score-btn:hover{background:var(--btn-hover)}
+      .score-btn:active{transform:scale(.94); background:var(--accent); color:var(--accent-text); border-color:var(--accent)}
+
+      .undo-btn{
+        width:100%;
+        min-height:44px;
+        border-radius:10px;
+        border:1.5px solid var(--border);
+        background:transparent;
+        color:var(--text);
+        font-weight:700;
+        font-size:15px;
+        cursor:pointer;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        gap:6px;
+        touch-action:manipulation;
+      }
+      .undo-btn:disabled{opacity:.38; cursor:default}
+      .undo-btn:not(:disabled):active{background:var(--surface-2)}
+
+      .new-game-btn{
+        width:100%;
+        margin-top:16px;
+        min-height:54px;
+        border:none;
+        border-radius:14px;
+        background:var(--accent);
+        color:var(--accent-text);
+        font-family:"Barlow Condensed","Barlow",sans-serif;
+        font-size:22px;
+        font-weight:700;
+        letter-spacing:.05em;
+        text-transform:uppercase;
+        cursor:pointer;
+        box-shadow:var(--shadow);
+        touch-action:manipulation;
+      }
+      .new-game-btn:active{background:var(--accent-strong); transform:scale(.99)}
+      @media (min-width:640px){
+        .new-game-btn{max-width:320px; display:block; margin-left:auto; margin-right:auto}
+      }
+      @media (prefers-reduced-motion: reduce){
+        .progress-fill, .card{transition:none}
+        .score-btn:active, .new-game-btn:active{transform:none}
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <h1>Washers Score Card</h1>
+        <span class="target-pill">First to 21</span>
+      </header>
+
+      <p class="save-note">Your scores are saved on this phone automatically — closing the page won't lose them.</p>
+
+      <div id="winnerBanner" class="winner-banner" role="status" aria-live="polite"></div>
+
+      <div class="players">
+        <!-- Player 1 -->
+        <article class="card" id="card-0">
+          <div class="card-top">
+            <div class="name-wrap">
+              <label class="name-label" for="name-0">Name</label>
+              <input class="name-input" id="name-0" type="text" value="Player 1" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="24" />
+            </div>
+            <div class="total-wrap">
+              <span class="total-label">Total</span>
+              <span class="total" id="total-0">0</span>
+              <span class="total-sub" id="total-sub-0">0 of 21</span>
+            </div>
+          </div>
+          <div class="progress" aria-hidden="true"><div class="progress-fill" id="progress-0"></div></div>
+          <div class="scores-box"><span class="scores-label">Scores</span><span class="scores-list" id="scores-0"><span class="scores-empty">No scores yet</span></span></div>
+          <div class="grid" id="grid-0" aria-label="Add score for Player 1"></div>
+          <button class="undo-btn" id="undo-0" type="button" disabled>↩ &nbsp;Undo last</button>
+        </article>
+
+        <!-- Player 2 -->
+        <article class="card" id="card-1">
+          <div class="card-top">
+            <div class="name-wrap">
+              <label class="name-label" for="name-1">Name</label>
+              <input class="name-input" id="name-1" type="text" value="Player 2" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="24" />
+            </div>
+            <div class="total-wrap">
+              <span class="total-label">Total</span>
+              <span class="total" id="total-1">0</span>
+              <span class="total-sub" id="total-sub-1">0 of 21</span>
+            </div>
+          </div>
+          <div class="progress" aria-hidden="true"><div class="progress-fill" id="progress-1"></div></div>
+          <div class="scores-box"><span class="scores-label">Scores</span><span class="scores-list" id="scores-1"><span class="scores-empty">No scores yet</span></span></div>
+          <div class="grid" id="grid-1" aria-label="Add score for Player 2"></div>
+          <button class="undo-btn" id="undo-1" type="button" disabled>↩ &nbsp;Undo last</button>
+        </article>
+      </div>
+
+      <button class="new-game-btn" id="newGameBtn" type="button">New Game</button>
+    </main>
+
+    <script>
+      (function(){
+        var TARGET = 21;
+        var players = [
+          { name: "Player 1", scores: [] },
+          { name: "Player 2", scores: [] }
+        ];
+        var winnerIndex = null;
+
+        function totalFor(i){
+          var s = players[i].scores, t = 0;
+          for (var k = 0; k < s.length; k++) t += s[k];
+          return t;
+        }
+        function displayName(i){
+          var n = (players[i].name || "").trim();
+          return n ? n : ("Player " + (i + 1));
+        }
+
+        var banner = document.getElementById('winnerBanner');
+
+        function updatePlayerUI(i){
+          var total = totalFor(i);
+          document.getElementById('total-' + i).textContent = total;
+          document.getElementById('total-sub-' + i).textContent = total + " of " + TARGET;
+          var pct = Math.min(100, Math.round(total / TARGET * 100));
+          document.getElementById('progress-' + i).style.width = pct + "%";
+          var listEl = document.getElementById('scores-' + i);
+          if (players[i].scores.length === 0) {
+            listEl.innerHTML = '<span class="scores-empty">No scores yet</span>';
+          } else {
+            listEl.textContent = players[i].scores.join(" · ");
+          }
+          document.getElementById('undo-' + i).disabled = players[i].scores.length === 0;
+          document.getElementById('card-' + i).classList.toggle('is-winner', winnerIndex === i);
+        }
+
+        function updateWinnerUI(){
+          if (winnerIndex !== null) {
+            banner.textContent = "🏆 " + displayName(winnerIndex) + " wins!";
+            banner.classList.add('show');
+          } else {
+            banner.textContent = "";
+            banner.classList.remove('show');
+          }
+          updatePlayerUI(0);
+          updatePlayerUI(1);
+        }
+
+        function addScore(i, value){
+          players[i].scores.push(value);
+          if (winnerIndex === null && totalFor(i) >= TARGET) {
+            winnerIndex = i;
+          }
+          saveState();
+          updateWinnerUI();
+        }
+
+        function undoLast(i){
+          if (players[i].scores.length === 0) return;
+          players[i].scores.pop();
+          if (winnerIndex === i && totalFor(i) < TARGET) {
+            var other = i === 0 ? 1 : 0;
+            winnerIndex = (totalFor(other) >= TARGET) ? other : null;
+          }
+          saveState();
+          updateWinnerUI();
+        }
+
+        // ---- Autosave (localStorage) ----
+        var SAVE_KEY = 'washersScoreCard.v1';
+
+        function saveState(){
+          try {
+            window.localStorage.setItem(SAVE_KEY, JSON.stringify({
+              players: players,
+              winnerIndex: winnerIndex
+            }));
+          } catch (e) { /* storage unavailable — the page still works */ }
+        }
+
+        function loadState(){
+          var raw = null;
+          try { raw = window.localStorage.getItem(SAVE_KEY); } catch (e) { raw = null; }
+          if (!raw) return;
+          var data = null;
+          try { data = JSON.parse(raw); } catch (e) { return; }
+          if (!data || typeof data !== 'object' || !Array.isArray(data.players)) return;
+          for (var i = 0; i < 2; i++) {
+            var p = data.players[i];
+            if (!p || typeof p !== 'object') continue;
+            if (typeof p.name === 'string') players[i].name = p.name;
+            if (Array.isArray(p.scores)) {
+              var clean = [];
+              for (var k = 0; k < p.scores.length; k++) {
+                var v = p.scores[k];
+                if (typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 1 && v <= TARGET) clean.push(v);
+              }
+              players[i].scores = clean;
+            }
+          }
+          // Restore the winner: prefer the saved winner if it still checks out, else derive it
+          var savedWinner = (data.winnerIndex === 0 || data.winnerIndex === 1) ? data.winnerIndex : null;
+          if (savedWinner !== null && totalFor(savedWinner) >= TARGET) {
+            winnerIndex = savedWinner;
+          } else {
+            winnerIndex = null;
+            for (var j = 0; j < 2; j++) {
+              if (totalFor(j) >= TARGET) { winnerIndex = j; break; }
+            }
+          }
+          // Reflect the loaded names in the inputs once, before the first render
+          for (var m = 0; m < 2; m++) {
+            var inp = document.getElementById('name-' + m);
+            if (inp) inp.value = players[m].name;
+          }
+        }
+
+        loadState();
+
+        // Build 1–21 grids once — never rebuilt, so typing is never disturbed
+        for (var p = 0; p < 2; p++) {
+          (function(playerIdx){
+            var grid = document.getElementById('grid-' + playerIdx);
+            for (var n = 1; n <= 21; n++) {
+              (function(val){
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'score-btn';
+                b.textContent = val;
+                b.setAttribute('aria-label', 'Add ' + val + ' to ' + displayName(playerIdx));
+                b.addEventListener('click', function(){ addScore(playerIdx, val); });
+                grid.appendChild(b);
+              })(n);
+            }
+            document.getElementById('undo-' + playerIdx).addEventListener('click', function(){ undoLast(playerIdx); });
+
+            var input = document.getElementById('name-' + playerIdx);
+            // Update state only on input — do not re-render the card or touch the input
+            input.addEventListener('input', function(){
+              players[playerIdx].name = input.value;
+              saveState();
+              // Keep grid aria-labels and winner banner in sync without rebuilding
+              if (winnerIndex === playerIdx) updateWinnerUI();
+            });
+            input.addEventListener('blur', function(){
+              if (!input.value.trim()) {
+                // Leave the field as typed; displayName() falls back to Player N
+              }
+            });
+          })(p);
+        }
+
+        document.getElementById('newGameBtn').addEventListener('click', function(){
+          players[0].scores = [];
+          players[1].scores = [];
+          winnerIndex = null;
+          saveState();
+          updateWinnerUI();
+          // Names are kept — inputs are untouched
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        updateWinnerUI();
+      })();
+    </script>
+  </body>
+</html>
