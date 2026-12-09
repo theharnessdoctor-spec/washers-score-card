@@ -268,8 +268,8 @@
 
       .grid{
         display:grid;
-        grid-template-columns:repeat(7, 1fr);
-        gap:6px;
+        grid-template-columns:repeat(3, 1fr);
+        gap:8px;
         margin-bottom:12px;
       }
       .score-btn{
@@ -278,10 +278,10 @@
         background:var(--btn-bg);
         color:var(--btn-text);
         font-weight:700;
-        font-size:17px;
+        font-size:20px;
         font-variant-numeric:tabular-nums;
-        height:46px;
-        min-height:46px;
+        height:54px;
+        min-height:54px;
         border-radius:10px;
         display:flex;
         align-items:center;
@@ -516,11 +516,11 @@
 
         loadState();
 
-        // Build 1–21 grids once — never rebuilt, so typing is never disturbed
+        // Build 1–9 grids once — max 9 points per end, never rebuilt, so typing is never disturbed
         for (var p = 0; p < 2; p++) {
           (function(playerIdx){
             var grid = document.getElementById('grid-' + playerIdx);
-            for (var n = 1; n <= 21; n++) {
+            for (var n = 1; n <= 9; n++) {
               (function(val){
                 var b = document.createElement('button');
                 b.type = 'button';
